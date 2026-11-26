@@ -27,3 +27,8 @@ This is the shared source of project instructions for AI tools.
 - `npx playwright test --list --reporter=list` — verify test discovery.
 - Run the affected tests; run `npm test` after changes to shared configuration.
 - Report the changes, checks actually performed, and any limits on what could be verified.
+
+## AI skills
+
+- Maintain shared skills in `.claude/skills/<skill-name>/SKILL.md`.
+- Expose each skill to Codex through a relative directory symlink at `.agents/skills/<skill-name>` pointing to `../../.claude/skills/<skill-name>`. Edit the canonical file in `.claude/skills/` so both tools use the same instructions.

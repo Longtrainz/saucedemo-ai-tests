@@ -61,6 +61,23 @@ Sessions, `.env`, dependencies, and reports are excluded from Git through `.giti
 In GitHub Actions, `npm ci` is followed by `npm run check`, Chromium installation, and the test run.
 The HTML report is available as a workflow artifact.
 
+## AI skills
+
+Shared skills are maintained in `.claude/skills/` for Claude Code.
+Codex discovers them through relative directory symlinks in `.agents/skills/`.
+Both paths lead to the same files.
+
+| Path                                                 | Purpose                                        |
+| ---------------------------------------------------- | ---------------------------------------------- |
+| `.claude/skills/analyze-playwright-failure/SKILL.md` | Canonical failure-analysis instructions        |
+| `.agents/skills/analyze-playwright-failure`          | Codex symlink to the canonical skill directory |
+
+Edit skill content in `.claude/skills/`. Keep the symlinks in Git and use a checkout with symlink support.
+The `CLAUDE.md` entry point imports the shared project rules from `AGENTS.md`.
+
+To select the failure-analysis skill, use `/analyze-playwright-failure` in Claude Code or
+`$analyze-playwright-failure` in Codex. Include the test name, error, and relevant artifact paths.
+
 ## Documentation languages
 
 The main documentation is in English. [README.uk.md](README.uk.md) provides a Ukrainian translation.

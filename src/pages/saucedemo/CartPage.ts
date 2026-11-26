@@ -26,6 +26,11 @@ export class CartPage {
     return new ProductCard(this.items.filter({ has: this.page.getByText(name, { exact: true }) }));
   }
 
+  @step('Continue shopping')
+  async continueShopping(): Promise<void> {
+    await this.continueShoppingButton.click();
+  }
+
   @step('Go to checkout')
   async checkout(): Promise<void> {
     await this.checkoutButton.click();
