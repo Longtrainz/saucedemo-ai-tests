@@ -6,3 +6,4 @@ blob-report/
 .env
 .DS_Store
 .idea/
+.playwright-mcp/

@@ -32,14 +32,23 @@ test.describe('Checkout', () => {
     await inventoryPage.header.expectCartCount(0);
   });
 
-  test('first name is required', async ({ inventoryPage, cartPage, checkoutPage }) => {
-    await inventoryPage.open();
-    await inventoryPage.product(PRODUCTS.boltTShirt.name).addToCart();
-    await inventoryPage.header.openCart();
-    await cartPage.checkout();
+  const requiredFields = [
+    { name: 'first name', overrides: { firstName: '' }, errorMessage: 'Error: First Name is required' },
+    { name: 'last name', overrides: { lastName: '' }, errorMessage: 'Error: Last Name is required' },
+    { name: 'postal code', overrides: { postalCode: '' }, errorMessage: 'Error: Postal Code is required' },
+  ];
 
-    await checkoutPage.fillCustomer(buildCustomer({ firstName: '' }));
+  for (const { name, overrides, errorMessage } of requiredFields) {
+    test(`${name} is required`, async ({ page, inventoryPage, cartPage, checkoutPage }) => {
+      await inventoryPage.open();
+      await inventoryPage.product(PRODUCTS.boltTShirt.name).addToCart();
+      await inventoryPage.header.openCart();
+      await cartPage.checkout();
 
-    await expect(checkoutPage.error).toHaveText('Error: First Name is required');
-  });
+      await checkoutPage.fillCustomer(buildCustomer(overrides));
+
+      await expect(checkoutPage.error).toHaveText(errorMessage);
+      await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
+    });
+  }
 });

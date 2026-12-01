@@ -1,0 +1,17 @@
+[mcp_servers.playwright]
+command = "npx"
+args = [
+  "-y",
+  "@playwright/mcp@0.0.86",
+  "--browser", "chrome",
+  "--isolated",
+  "--test-id-attribute", "data-test",
+  "--output-dir", ".playwright-mcp",
+]
+startup_timeout_sec = 60
+
+[mcp_servers.playwright.tools.browser_fill_form]
+approval_mode = "approve"
+
+[mcp_servers.playwright.tools.browser_click]
+approval_mode = "approve"

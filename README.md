@@ -78,6 +78,28 @@ The `CLAUDE.md` entry point imports the shared project rules from `AGENTS.md`.
 To select the failure-analysis skill, use `/analyze-playwright-failure` in Claude Code or
 `$analyze-playwright-failure` in Codex. Include the test name, error, and relevant artifact paths.
 
+## Playwright MCP
+
+Playwright MCP gives an AI assistant browser tools for exploring the application. It is separate from
+the test runner and does not automatically load `playwright.config.ts`, fixtures, or saved test sessions.
+
+Use Node.js 24, `npx` on your PATH, and an installed Google Chrome browser.
+Both clients run `@playwright/mcp@0.0.86` through `npx`; the first start downloads the package.
+
+| Client | Project configuration | Activation |
+| --- | --- | --- |
+| Codex | `.codex/config.toml` | Open this repository as a trusted project in VS Code, reload the window, and start a new Codex chat. |
+| Claude Code | `.mcp.json` | Open Claude Code in the project, approve the project MCP server when prompted, and check its status with `/mcp`. |
+
+The server opens a visible Chrome window with an isolated browser profile and uses `data-test` for
+test IDs. Browser state is discarded when the MCP browser is closed. Automatically named output files
+go to `.playwright-mcp/`, which is excluded from Git.
+
+For a first exercise, ask the assistant to use Playwright MCP to open SauceDemo, log in with the public
+demo credentials from `src/data/saucedemo.ts`, and identify the cart link's actual DOM attributes.
+Ask it to report the browser tools used and its observations without modifying project files or running tests.
+If browser tools are unavailable, have it report the connection error instead of substituting a shell script.
+
 ## Documentation languages
 
 The main documentation is in English. [README.uk.md](README.uk.md) provides a Ukrainian translation.
