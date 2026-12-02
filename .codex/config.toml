@@ -15,3 +15,6 @@ approval_mode = "approve"
 
 [mcp_servers.playwright.tools.browser_click]
 approval_mode = "approve"
+
+[mcp_servers.atlassian]
+url = "https://mcp.atlassian.com/v2/mcp"

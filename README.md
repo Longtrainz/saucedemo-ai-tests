@@ -71,12 +71,43 @@ Both paths lead to the same files.
 | ---------------------------------------------------- | ---------------------------------------------- |
 | `.claude/skills/analyze-playwright-failure/SKILL.md` | Canonical failure-analysis instructions        |
 | `.agents/skills/analyze-playwright-failure`          | Codex symlink to the canonical skill directory |
+| `.claude/skills/implement-playwright-task/SKILL.md` | Canonical task-to-test implementation workflow |
+| `.agents/skills/implement-playwright-task` | Codex symlink to the implementation skill directory |
+| `.claude/skills/review-playwright-change/SKILL.md` | Shared independent-review workflow |
+| `.agents/skills/review-playwright-change` | Codex symlink to the review skill directory |
 
 Edit skill content in `.claude/skills/`. Keep the symlinks in Git and use a checkout with symlink support.
 The `CLAUDE.md` entry point imports the shared project rules from `AGENTS.md`.
 
 To select the failure-analysis skill, use `/analyze-playwright-failure` in Claude Code or
 `$analyze-playwright-failure` in Codex. Include the test name, error, and relevant artifact paths.
+
+To implement tests from a Jira task and linked Confluence requirements, use `/implement-playwright-task`
+in Claude Code or `$implement-playwright-task` in Codex, followed by the issue URL and desired scope.
+The skill covers source retrieval, coverage analysis, implementation, and validation. Use an explicit
+analysis-only request when you want a plan without edits or test runs.
+
+## Independent reviewer
+
+The `playwright-reviewer` agent compares a test change with requirements and reports actionable
+correctness, coverage, and reliability findings. It does not edit files, run tests, or update Jira/Confluence.
+The shared workflow is the `review-playwright-change` skill; the native agent files contain client-specific setup.
+
+| Client | Agent definition |
+| --- | --- |
+| Claude Code | `.claude/agents/playwright-reviewer.md` |
+| Codex | `.codex/agents/playwright-reviewer.toml` |
+
+In a fresh session, explicitly ask the assistant to delegate a review to `playwright-reviewer`, supplying
+the Jira task or other requirement source and the review scope (such as the current diff in one test file).
+Ask it to wait for the result and return findings without applying fixes. If delegation is unavailable,
+it should report that instead of presenting its own review as a subagent's result.
+
+In Codex the agent inherits the parent's permissions and MCP servers; its inspection-only instructions
+are not a separate sandbox. In Claude Code its tool list includes file inspection, Bash, and named Atlassian
+read tools; Bash is limited to inspection by instructions. Both inherit the parent model.
+The review skill can also be invoked directly with `/review-playwright-change` in Claude Code or
+`$review-playwright-change` in Codex; that alone does not create an independent subagent.
 
 ## Playwright MCP
 
@@ -99,6 +130,27 @@ For a first exercise, ask the assistant to use Playwright MCP to open SauceDemo,
 demo credentials from `src/data/saucedemo.ts`, and identify the cart link's actual DOM attributes.
 Ask it to report the browser tools used and its observations without modifying project files or running tests.
 If browser tools are unavailable, have it report the connection error instead of substituting a shell script.
+
+## Atlassian MCP
+
+Both MCP configurations also include the official remote Atlassian server at
+`https://mcp.atlassian.com/v2/mcp`. It connects over HTTP and uses browser-based OAuth;
+there is no local server package or API token in the repository.
+
+- In Codex, ask the agent to run `codex mcp login atlassian` from the project directory and show
+  the authorization link. If `codex` is not on PATH, it can use the CLI bundled with the installed
+  Codex extension. Complete the sign-in in your browser. You can also run the command yourself.
+- In Claude Code, open `/mcp`, select `atlassian`, and authenticate.
+- Sign in with the account that owns the learning site and select `vlbukach.atlassian.net`
+  if prompted. Each client requires its own authorization.
+
+The learning resources are Jira project `KAN` (SauceDemo AI Tests) and Confluence space `SAUCE`
+(SauceDemo). First ask the assistant to verify read access to both through MCP and report their
+names and keys without creating or updating anything. Use product-specific Jira and Confluence
+tools; unified Rovo/Teamwork Graph search is outside this exercise and can consume Rovo credits.
+
+After access is verified, ask the assistant to create the agreed requirements page and linked Jira
+task. Check for existing content first to avoid duplicates, and return links to the created resources.
 
 ## Documentation languages
 
