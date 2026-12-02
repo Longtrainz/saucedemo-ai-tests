@@ -38,6 +38,7 @@ This is the shared source of project instructions for AI tools.
 ## Test planning and documentation
 
 - Read `docs/testing/test-approach.md` when planning coverage or updating QA documentation. Use `docs/testing/feature-test-plan-template.md` when a feature needs a plan.
+- Use `plan-feature-testing` for QA scenarios, risks, and coverage planning. Use `implement-playwright-task` for test-code changes and their implementation steps.
 - Distinguish agreed learning-project requirements from browser observations, proposed checks, and actual execution evidence. Keep coverage and run status separate.
 - Keep Confluence feature documents grouped by functional area. Preserve existing page IDs and requirements when organizing pages; follow `docs/testing/confluence-setup.md` for the initial structure.
 - For documentation-only changes, validate formatting, local links, and source consistency; test-runner checks are needed only if code changes or a documented behavior needs investigation.

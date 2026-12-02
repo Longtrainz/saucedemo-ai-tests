@@ -79,6 +79,8 @@ Both paths lead to the same files.
 | ---------------------------------------------------- | ---------------------------------------------- |
 | `.claude/skills/analyze-playwright-failure/SKILL.md` | Canonical failure-analysis instructions        |
 | `.agents/skills/analyze-playwright-failure`          | Codex symlink to the canonical skill directory |
+| `.claude/skills/plan-feature-testing/SKILL.md` | Shared feature test-planning workflow |
+| `.agents/skills/plan-feature-testing` | Codex symlink to the planning skill directory |
 | `.claude/skills/implement-playwright-task/SKILL.md` | Canonical task-to-test implementation workflow |
 | `.agents/skills/implement-playwright-task` | Codex symlink to the implementation skill directory |
 | `.claude/skills/review-playwright-change/SKILL.md` | Shared independent-review workflow |
@@ -94,6 +96,10 @@ To implement tests from a Jira task and linked Confluence requirements, use `/im
 in Claude Code or `$implement-playwright-task` in Codex, followed by the issue URL and desired scope.
 The skill covers source retrieval, coverage analysis, implementation, and validation. Use an explicit
 analysis-only request when you want a plan without edits or test runs.
+
+To plan feature testing, use `/plan-feature-testing` in Claude Code or `$plan-feature-testing` in Codex,
+with a requirement source or feature description. It inspects existing assertions and prepares a short QA plan.
+By default the draft stays in chat. Request saving, Confluence publication, or Jira task creation when needed.
 
 ## Independent reviewer
 

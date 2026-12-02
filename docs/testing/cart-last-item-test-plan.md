@@ -35,7 +35,7 @@ AC-01–AC-08 correspond to the eight numbered criteria on the requirement page.
 | --------- | --------------------------------------------------------------- | --------- |
 | AC-01     | One row, Backpack name, and `header.expectCartCount(1)`         | Automated |
 | AC-02     | Remove the Backpack, then verify zero rows                      | Automated |
-| AC-03     | `expect(page).toHaveURL(//cart.html$/)` after removal           | Automated |
+| AC-03     | URL remains `/cart.html` after removal                          | Automated |
 | AC-04     | `expect(cartPage.items).toHaveCount(0)`                         | Automated |
 | AC-05     | `header.expectCartCount(0)` and visible `cartLink`              | Automated |
 | AC-06     | `continueShopping()` followed by `inventoryPage.expectOpened()` | Automated |
