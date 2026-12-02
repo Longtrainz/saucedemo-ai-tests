@@ -61,6 +61,14 @@ Sessions, `.env`, dependencies, and reports are excluded from Git through `.giti
 In GitHub Actions, `npm ci` is followed by `npm run check`, Chromium installation, and the test run.
 The HTML report is available as a workflow artifact.
 
+## Test planning and documentation
+
+The [test approach](docs/testing/test-approach.md) defines the QA workflow, scope, evidence rules, and Confluence structure.
+Use the [feature test plan template](docs/testing/feature-test-plan-template.md) when a change needs more than a short checklist.
+The [cart example](docs/testing/cart-last-item-test-plan.md) maps the existing KAN-4 criteria to actual assertions and distinguishes coverage from run results.
+The [Confluence setup instructions](docs/testing/confluence-setup.md) include a publication prompt that preserves the existing feature page.
+These documents are maintained in English.
+
 ## AI skills
 
 Shared skills are maintained in `.claude/skills/` for Claude Code.

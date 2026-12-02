@@ -11,6 +11,13 @@ This is the shared source of project instructions for AI tools.
 - Make small changes focused on the current task. Explain them briefly in plain language.
 - Keep the existing structure; add abstractions and dependencies only when needed.
 
+## Writing documentation
+
+- Write for the reader: plain English, short paragraphs, concrete wording, and only sections useful for the task. Templates may include brief instructions for filling them in.
+- Keep AI instructions, tool permissions, publication logs, and temporary Git state in internal instructions or the local publication record, not in published QA pages. Published pages should describe the feature or testing process.
+- Include source links and limitations when they affect a decision or test result. State each limitation once near the relevant information; preserve important facts when shortening text.
+- Before publishing, remove draft-processing notes and repeated caveats. Never replace a missing source or run result with an invented one.
+
 ## Code and tests
 
 - Scenarios live in `tests/ui/saucedemo/`, pages in `src/pages/saucedemo/`, and components in `src/components/saucedemo/`.
@@ -27,6 +34,13 @@ This is the shared source of project instructions for AI tools.
 - `npx playwright test --list --reporter=list` — verify test discovery.
 - Run the affected tests; run `npm test` after changes to shared configuration.
 - Report the changes, checks actually performed, and any limits on what could be verified.
+
+## Test planning and documentation
+
+- Read `docs/testing/test-approach.md` when planning coverage or updating QA documentation. Use `docs/testing/feature-test-plan-template.md` when a feature needs a plan.
+- Distinguish agreed learning-project requirements from browser observations, proposed checks, and actual execution evidence. Keep coverage and run status separate.
+- Keep Confluence feature documents grouped by functional area. Preserve existing page IDs and requirements when organizing pages; follow `docs/testing/confluence-setup.md` for the initial structure.
+- For documentation-only changes, validate formatting, local links, and source consistency; test-runner checks are needed only if code changes or a documented behavior needs investigation.
 
 ## AI skills
 
