@@ -5,12 +5,14 @@ import { step } from '@src/utils/step';
 export class CartPage {
   readonly items: Locator;
   readonly itemNames: Locator;
+  readonly itemQuantities: Locator;
   readonly checkoutButton: Locator;
   readonly continueShoppingButton: Locator;
 
   constructor(private readonly page: Page) {
     this.items = page.getByTestId('inventory-item');
     this.itemNames = this.items.getByTestId('inventory-item-name');
+    this.itemQuantities = this.items.getByTestId('item-quantity');
     this.checkoutButton = page.getByTestId('checkout');
     this.continueShoppingButton = page.getByTestId('continue-shopping');
   }
