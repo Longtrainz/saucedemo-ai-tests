@@ -48,6 +48,15 @@ This is the shared source of project instructions for AI tools.
 - Maintain shared skills in `.claude/skills/<skill-name>/SKILL.md`.
 - Expose each skill to Codex through a relative directory symlink at `.agents/skills/<skill-name>` pointing to `../../.claude/skills/<skill-name>`. Edit the canonical file in `.claude/skills/` so both tools use the same instructions.
 
+## Delegating work
+
+- When delegating QA planning, use `qa-planner` with `plan-feature-testing`. For test implementation, use `playwright-implementer` with `implement-playwright-task`. Use `playwright-reviewer` for independent code review.
+- When asked to coordinate implementation and independent review together, use `implement-and-review-playwright-task` in the main conversation. It assigns work to these agents and collects their results.
+- Agent definitions live in `.claude/agents/<name>.md` and `.codex/agents/<name>.toml`. Skills hold the shared workflows; agent files define the role and its scope.
+- Register Codex role names and instruction files explicitly in `.codex/config.toml` under `[agents.<name>]` using `description` and `config_file`. Keep the referenced TOML files as instruction configs for the installed client.
+- Pass the task, source links, relevant plan, exact file or diff scope, and any authorized writes. Include analysis-only restrictions and existing work that must be preserved. Return unresolved decisions to the main conversation.
+- Run implementation and review sequentially in the shared working tree. The main assistant coordinates; these agents do not start further agents. If delegation is unavailable, report it instead of presenting main-thread work as a subagent result.
+
 ## Independent review
 
 - When an independent Playwright code review is requested, use the `playwright-reviewer` agent. Pass the task or requirement source and the exact review scope; a child agent may not have the full conversation history.

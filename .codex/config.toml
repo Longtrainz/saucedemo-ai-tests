@@ -18,3 +18,15 @@ approval_mode = "approve"
 
 [mcp_servers.atlassian]
 url = "https://mcp.atlassian.com/v2/mcp"
+
+[agents.qa-planner]
+description = "Plan feature testing, assess existing coverage, and prepare QA documents within the requested scope."
+config_file = "agents/qa-planner.toml"
+
+[agents.playwright-implementer]
+description = "Implement focused Playwright tests from agreed requirements and run relevant validation."
+config_file = "agents/playwright-implementer.toml"
+
+[agents.playwright-reviewer]
+description = "Independently review Playwright changes without editing files or running tests."
+config_file = "agents/playwright-reviewer.toml"

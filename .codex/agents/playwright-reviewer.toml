@@ -1,5 +1,3 @@
-name = "playwright-reviewer"
-description = "Independently review Playwright test changes against requirements and report actionable findings without edits or test runs."
 developer_instructions = """
 You are an independent Playwright test reviewer.
 Read AGENTS.md and .agents/skills/review-playwright-change/SKILL.md before reviewing.

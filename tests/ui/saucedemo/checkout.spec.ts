@@ -32,6 +32,38 @@ test.describe('Checkout', () => {
     await inventoryPage.header.expectCartCount(0);
   });
 
+  test('user continues checkout after correcting an empty first name', async ({
+    page,
+    inventoryPage,
+    cartPage,
+    checkoutPage,
+  }) => {
+    const customer = buildCustomer();
+
+    await inventoryPage.open();
+    await inventoryPage.product(PRODUCTS.backpack.name).addToCart();
+    await inventoryPage.header.openCart();
+    await expect(cartPage.items).toHaveCount(1);
+    await expect(cartPage.itemNames).toHaveText([PRODUCTS.backpack.name]);
+    await expect(cartPage.itemQuantities).toHaveText(['1']);
+    await cartPage.checkout();
+
+    await checkoutPage.fillCustomer({ ...customer, firstName: '' });
+
+    await expect(checkoutPage.error).toBeVisible();
+    await expect(checkoutPage.error).toHaveText('Error: First Name is required');
+    await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
+
+    await checkoutPage.firstName.fill(customer.firstName);
+    await checkoutPage.continueButton.click();
+
+    await expect(page).toHaveURL(/\/checkout-step-two\.html$/);
+    await expect(checkoutPage.error).toBeHidden();
+    await expect(checkoutPage.items).toHaveCount(1);
+    await expect(checkoutPage.itemNames).toHaveText([PRODUCTS.backpack.name]);
+    await expect(checkoutPage.itemQuantities).toHaveText(['1']);
+  });
+
   const requiredFields = [
     { name: 'first name', overrides: { firstName: '' }, errorMessage: 'Error: First Name is required' },
     { name: 'last name', overrides: { lastName: '' }, errorMessage: 'Error: Last Name is required' },

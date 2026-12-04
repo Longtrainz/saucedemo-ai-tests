@@ -10,6 +10,9 @@ export class CheckoutPage {
   readonly postalCode: Locator;
   readonly continueButton: Locator;
   readonly error: Locator;
+  readonly items: Locator;
+  readonly itemNames: Locator;
+  readonly itemQuantities: Locator;
   readonly itemTotal: Locator;
   readonly finishButton: Locator;
   readonly completeHeader: Locator;
@@ -20,6 +23,9 @@ export class CheckoutPage {
     this.postalCode = page.getByTestId('postalCode');
     this.continueButton = page.getByTestId('continue');
     this.error = page.getByTestId('error');
+    this.items = page.getByTestId('inventory-item');
+    this.itemNames = this.items.getByTestId('inventory-item-name');
+    this.itemQuantities = this.items.getByTestId('item-quantity');
     this.itemTotal = page.getByTestId('subtotal-label');
     this.finishButton = page.getByTestId('finish');
     this.completeHeader = page.getByTestId('complete-header');

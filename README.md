@@ -85,6 +85,8 @@ Both paths lead to the same files.
 | `.agents/skills/implement-playwright-task` | Codex symlink to the implementation skill directory |
 | `.claude/skills/review-playwright-change/SKILL.md` | Shared independent-review workflow |
 | `.agents/skills/review-playwright-change` | Codex symlink to the review skill directory |
+| `.claude/skills/implement-and-review-playwright-task/SKILL.md` | Shared implementation-and-review coordination workflow |
+| `.agents/skills/implement-and-review-playwright-task` | Codex symlink to the coordination skill directory |
 
 Edit skill content in `.claude/skills/`. Keep the symlinks in Git and use a checkout with symlink support.
 The `CLAUDE.md` entry point imports the shared project rules from `AGENTS.md`.
@@ -100,6 +102,33 @@ analysis-only request when you want a plan without edits or test runs.
 To plan feature testing, use `/plan-feature-testing` in Claude Code or `$plan-feature-testing` in Codex,
 with a requirement source or feature description. It inspects existing assertions and prepares a short QA plan.
 By default the draft stays in chat. Request saving, Confluence publication, or Jira task creation when needed.
+
+## Agents
+
+| Agent | Work | Shared skill |
+| --- | --- | --- |
+| `qa-planner` | Plan checks and coverage; save or publish documents and create Jira tasks when requested | `plan-feature-testing` |
+| `playwright-implementer` | Implement tests and run relevant checks | `implement-playwright-task` |
+| `playwright-reviewer` | Independently review code without edits or test runs | `review-playwright-change` |
+
+Definitions are in `.claude/agents/<name>.md` for Claude Code and `.codex/agents/<name>.toml` for Codex.
+Codex role names are explicitly registered in `.codex/config.toml` with `description` and `config_file`.
+The new planning and implementation roles inherit the main conversation's model. Client permissions still apply.
+After adding or changing Codex roles in VS Code, run `Developer: Reload Window` and open a new Codex chat.
+Then ask the main assistant to delegate to the named agent and supply the task, sources, and scope.
+The main assistant collects the result; invoking a skill directly does not start a separate agent.
+Run work that changes shared files before its independent review.
+
+## Coordinated implementation and review
+
+Use `$implement-and-review-playwright-task` in Codex or `/implement-and-review-playwright-task` in Claude Code,
+followed by an existing Jira task or agreed requirements. The main assistant coordinates `qa-planner`,
+`playwright-implementer`, and `playwright-reviewer` in sequence and returns one summary.
+It handles review corrections within scope and reports blockers. For analysis-only requests, it performs
+only the requested analysis. If the task is already covered, it avoids duplicate tests.
+
+Request publication or Jira updates explicitly when needed. This workflow does not commit or push by default.
+Its configuration has been checked; the complete delegated workflow still needs a behavioral trial.
 
 ## Independent reviewer
 
