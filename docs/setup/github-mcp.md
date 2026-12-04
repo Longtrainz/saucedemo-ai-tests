@@ -1,0 +1,104 @@
+# GitHub MCP setup
+
+Connect Codex or Claude Code to GitHub to inspect the repository, workflow runs, logs, and report artifacts. GitHub Actions runs the tests; MCP lets the assistant inspect their results.
+
+The project uses GitHub's hosted MCP server at `https://api.githubcopilot.com/mcp/`, with the `repos,actions` toolsets and read-only mode. This setup does not allow creating pull requests, changing files, or rerunning workflows through MCP.
+
+## 1. Create a token
+
+Sign in as the owner of the learning repository and [create a fine-grained personal access token](https://github.com/settings/personal-access-tokens/new).
+
+- Select resource owner `Longtrainz` and only the `saucedemo-ai-tests` repository.
+- Give it a descriptive name, such as `saucedemo-mcp`, and an expiration date.
+- Set these repository permissions:
+
+| Permission | Access                            |
+| ---------- | --------------------------------- |
+| Actions    | Read-only                         |
+| Contents   | Read-only                         |
+| Metadata   | Read-only; included automatically |
+
+Keep the token private. Do not paste it into an AI chat, project configuration, or Git.
+
+## 2. Supply the token to the client
+
+The committed configurations reference the same environment variable:
+
+| Client      | Configuration                                    | Token reference                             |
+| ----------- | ------------------------------------------------ | ------------------------------------------- |
+| Codex       | [`.codex/config.toml`](../../.codex/config.toml) | `bearer_token_env_var = "GITHUB_MCP_TOKEN"` |
+| Claude Code | [`.mcp.json`](../../.mcp.json)                   | `Authorization: Bearer ${GITHUB_MCP_TOKEN}` |
+
+From the project root in macOS Terminal using zsh:
+
+```zsh
+read -rs "GITHUB_MCP_TOKEN?Paste your GitHub token and press Enter: "
+echo
+export GITHUB_MCP_TOKEN
+```
+
+Paste the token and press Enter. Hidden input may show a key icon; the token and asterisks will not appear. The bare `echo` only adds a newline. `export` makes the variable available to processes launched from this terminal.
+
+For **Codex in VS Code**, first quit all VS Code windows with `Cmd+Q`, then launch from this same terminal:
+
+```zsh
+code .
+```
+
+If `code` is unavailable, open the VS Code Command Palette, search for `shell command`, and select the command that installs `code` in PATH. For the current shell, `rehash` refreshes command lookup. Alternatively, run the launcher at its actual location; for an app in Downloads:
+
+```zsh
+"$HOME/Downloads/Visual Studio Code.app/Contents/Resources/app/bin/code" .
+```
+
+Then open a new Codex chat. Starting a new window while another VS Code process is running may reuse that process and its old environment.
+
+For **Claude Code CLI**, launch it from the same terminal:
+
+```zsh
+claude
+```
+
+Approve the project MCP configuration if prompted and check `github` through `/mcp`.
+
+### Variable lifetime
+
+This sets the variable for the current shell and its child processes, not permanently for the Mac. Another terminal or an app opened from the Dock does not automatically receive it. Closing the terminal does not erase it from an already running client; for a future fresh launch, set it again in the launching terminal.
+
+Putting a token in the project's `.env` does not automatically supply it to Codex or Claude Code. The commands above pass it directly without saving the secret in a file.
+
+To check the current terminal without printing the token:
+
+```zsh
+if [[ -n "${GITHUB_MCP_TOKEN:-}" ]]; then
+  echo "Token is set"
+else
+  echo "Token is missing"
+fi
+```
+
+## 3. Verify read access
+
+Ask the assistant:
+
+```text
+Use GitHub MCP to inspect the latest run of workflow tests for main
+in Longtrainz/saucedemo-ai-tests.
+Return the run URL, commit SHA, status/conclusion, and whether the
+playwright-report artifact is available. If no run exists, say so.
+Read only: do not change anything or rerun workflows.
+If MCP is unavailable, report the error instead of using another tool.
+```
+
+A connection being configured does not prove it works. Confirm that actual GitHub MCP tools returned the result. The report artifact and successful test execution are separate facts; check the job result and logs before declaring a pass.
+
+The [tests workflow](../../.github/workflows/tests.yml) runs on push or manual dispatch and uploads `playwright-report` with 14-day retention when not cancelled. Open the run's Artifacts section to download it; access may require GitHub sign-in. An expired or missing artifact is not evidence that the tests failed.
+
+If authentication fails, check token expiry, repository access, and the environment of the launching client. Never print the variable or all environment variables to diagnose it.
+
+## References
+
+- [GitHub MCP installation for Codex](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-codex.md)
+- [GitHub MCP toolsets and read-only headers](https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md)
+- [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp)
+- [VS Code command-line setup on macOS](https://code.visualstudio.com/docs/setup/mac)

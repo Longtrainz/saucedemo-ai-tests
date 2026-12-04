@@ -19,6 +19,11 @@ approval_mode = "approve"
 [mcp_servers.atlassian]
 url = "https://mcp.atlassian.com/v2/mcp"
 
+[mcp_servers.github]
+url = "https://api.githubcopilot.com/mcp/"
+bearer_token_env_var = "GITHUB_MCP_TOKEN"
+http_headers = { "X-MCP-Toolsets" = "repos,actions", "X-MCP-Readonly" = "true" }
+
 [agents.qa-planner]
 description = "Plan feature testing, assess existing coverage, and prepare QA documents within the requested scope."
 config_file = "agents/qa-planner.toml"

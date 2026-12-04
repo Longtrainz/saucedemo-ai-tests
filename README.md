@@ -36,6 +36,9 @@ npx playwright test tests/ui/saucedemo/checkout.spec.ts
 npx playwright test -g "sorts by"
 ```
 
+For optional AI access to GitHub runs and reports, follow the [GitHub MCP setup](docs/setup/github-mcp.md).
+It covers Codex and Claude Code, token permissions, and launching the client with the token environment variable.
+
 ## Project structure
 
 | Path                          | Purpose                                      |
@@ -222,6 +225,13 @@ tools; unified Rovo/Teamwork Graph search is outside this exercise and can consu
 
 After access is verified, ask the assistant to create the agreed requirements page and linked Jira
 task. Check for existing content first to avoid duplicates, and return links to the created resources.
+
+## GitHub MCP
+
+Both client configurations include the official hosted GitHub MCP server with read-only `repos,actions` tools.
+Supply the token through `GITHUB_MCP_TOKEN`; the configuration files contain only its variable reference.
+See [GitHub MCP setup](docs/setup/github-mcp.md) for the macOS launch commands and a read-access check.
+GitHub Actions runs the tests independently of MCP.
 
 ## Documentation languages
 
