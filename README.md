@@ -232,7 +232,8 @@ task. Check for existing content first to avoid duplicates, and return links to 
 
 ## GitHub MCP
 
-Both client configurations include the official hosted GitHub MCP server with read-only `repos,actions` tools.
+Both client configurations include the official hosted GitHub MCP server with `repos,actions` tools.
+The token keeps repository contents read-only and grants Actions read/write access for explicitly requested workflow runs.
 Supply the token through `GITHUB_MCP_TOKEN`; the configuration files contain only its variable reference.
 See [GitHub MCP setup](docs/setup/github-mcp.md) for the macOS launch commands and a read-access check.
 GitHub Actions runs the tests independently of MCP.

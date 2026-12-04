@@ -1,8 +1,8 @@
 # GitHub MCP setup
 
-Connect Codex or Claude Code to GitHub to inspect the repository, workflow runs, logs, and report artifacts. GitHub Actions runs the tests; MCP lets the assistant inspect their results.
+Connect Codex or Claude Code to GitHub to inspect the repository, workflow runs, logs, and report artifacts, and launch a workflow when requested. GitHub Actions runs the tests; MCP lets the assistant request a run and inspect its results.
 
-The project uses GitHub's hosted MCP server at `https://api.githubcopilot.com/mcp/`, with the `repos,actions` toolsets and read-only mode. This setup does not allow creating pull requests, changing files, or rerunning workflows through MCP.
+The project uses GitHub's hosted MCP server at `https://api.githubcopilot.com/mcp/`, with the `repos,actions` toolsets. The token grants Actions read/write access and keeps Contents read-only. The global `X-MCP-Readonly` header is omitted so workflow launch tools can be exposed. Actions write tools can perform operations beyond launching tests; use only the operations authorized by the user. Token permissions still limit repository-content access.
 
 ## 1. Create a token
 
@@ -14,11 +14,13 @@ Sign in as the owner of the learning repository and [create a fine-grained perso
 
 | Permission | Access                            |
 | ---------- | --------------------------------- |
-| Actions    | Read-only                         |
+| Actions    | Read and write                    |
 | Contents   | Read-only                         |
 | Metadata   | Read-only; included automatically |
 
 Keep the token private. Do not paste it into an AI chat, project configuration, or Git.
+
+If upgrading an existing read-only token, edit its Actions permission to Read and write and save it. Keep the repository selection and Contents/Metadata permissions unchanged. If you regenerate or replace the token, supply the new value to the launching terminal again.
 
 ## 2. Supply the token to the client
 
@@ -96,6 +98,24 @@ The [tests workflow](../../.github/workflows/tests.yml) runs on push or manual d
 
 If authentication fails, check token expiry, repository access, and the environment of the launching client. Never print the variable or all environment variables to diagnose it.
 
+## 4. Launch a workflow when requested
+
+After changing MCP configuration, reload the client connection. For Codex in VS Code, quit the app and relaunch from the terminal that has `GITHUB_MCP_TOKEN` set, then open a new chat. In Claude Code, restart from that terminal and check `/mcp`.
+
+The workflow already declares `workflow_dispatch`. Ask for one explicit launch:
+
+```text
+Through GitHub MCP, launch workflow tests.yml exactly once for branch main
+in Longtrainz/saucedemo-ai-tests.
+Resolve the remote branch SHA first, then return the new run's URL, ID,
+actual SHA, and current status. Do not substitute a previous run.
+If the tool response is unclear, inspect runs before attempting another dispatch.
+Do not edit files, commit, push, rerun existing runs, or change Jira/Confluence.
+If the launch tool is unavailable, report it; do not use another tool instead.
+```
+
+GitHub MCP currently provides workflow dispatch through `actions_run_trigger` with method `run_workflow`; discover the tool schema available in the client rather than assuming its prefix. A workflow being accepted or queued is not a test pass. Inspect that new run for the result. It runs code from the remote branch, not local uncommitted changes.
+
 ## Using CI evidence in the QA workflow
 
 The coordinator checks GitHub MCP results for the exact committed implementation and passes the run URL, SHA, outcome, and report availability to `qa-planner` for authorized publication. This is part of [ORCHESTRATOR.md](../../ORCHESTRATOR.md), not a new agent.
@@ -121,5 +141,6 @@ The first connection check above may inspect the latest run; task completion nee
 
 - [GitHub MCP installation for Codex](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-codex.md)
 - [GitHub MCP toolsets and read-only headers](https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md)
+- [GitHub workflow dispatch and token permissions](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)
 - [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp)
 - [VS Code command-line setup on macOS](https://code.visualstudio.com/docs/setup/mac)
