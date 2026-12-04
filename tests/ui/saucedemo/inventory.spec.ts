@@ -46,6 +46,33 @@ test.describe('Inventory', () => {
     });
   }
 
+  test('sorting by price low to high preserves cart contents', async ({ inventoryPage, cartPage }) => {
+    const products = [PRODUCTS.backpack, PRODUCTS.bikeLight];
+
+    await inventoryPage.header.expectCartCount(0);
+    for (const product of products) {
+      await inventoryPage.product(product.name).addToCart();
+    }
+    await inventoryPage.header.expectCartCount(2);
+
+    await inventoryPage.sortBy(SortOption.PriceAsc);
+
+    await inventoryPage.header.expectCartCount(2);
+    for (const product of products) {
+      const card = inventoryPage.product(product.name);
+      await expect(card.removeButton).toBeVisible();
+      await expect(card.removeButton).toBeEnabled();
+    }
+
+    await inventoryPage.header.openCart();
+    await cartPage.expectOpened();
+    await expect(cartPage.items).toHaveCount(2);
+    for (const product of products) {
+      await expect(cartPage.item(product.name).root).toHaveCount(1);
+    }
+    await expect(cartPage.itemQuantities).toHaveText(['1', '1']);
+  });
+
   test('adding and removing products updates the cart badge', async ({ inventoryPage }) => {
     const backpack = inventoryPage.product(PRODUCTS.backpack.name);
     const bikeLight = inventoryPage.product(PRODUCTS.bikeLight.name);
