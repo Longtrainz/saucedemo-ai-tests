@@ -32,6 +32,47 @@ test.describe('Checkout', () => {
     await inventoryPage.header.expectCartCount(0);
   });
 
+  test('cancelling the first checkout step preserves the cart', async ({
+    page,
+    inventoryPage,
+    cartPage,
+    checkoutPage,
+  }) => {
+    const products = [PRODUCTS.backpack, PRODUCTS.bikeLight];
+
+    await inventoryPage.open();
+    await inventoryPage.header.expectCartCount(0);
+    for (const product of products) {
+      await inventoryPage.product(product.name).addToCart();
+    }
+    await inventoryPage.header.openCart();
+    await cartPage.expectOpened();
+    await expect(cartPage.items).toHaveCount(2);
+    for (const product of products) {
+      await expect(cartPage.item(product.name).root).toHaveCount(1);
+    }
+    await expect(cartPage.itemQuantities).toHaveText(['1', '1']);
+    await inventoryPage.header.expectCartCount(2);
+
+    await cartPage.checkout();
+    await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
+    await expect(checkoutPage.firstName).toBeVisible();
+    await expect(checkoutPage.lastName).toBeVisible();
+    await expect(checkoutPage.postalCode).toBeVisible();
+    await expect(checkoutPage.continueButton).toBeVisible();
+
+    await checkoutPage.cancel();
+
+    await expect(page).toHaveURL(/\/cart\.html$/);
+    await cartPage.expectOpened();
+    await expect(cartPage.items).toHaveCount(2);
+    for (const product of products) {
+      await expect(cartPage.item(product.name).root).toHaveCount(1);
+    }
+    await expect(cartPage.itemQuantities).toHaveText(['1', '1']);
+    await inventoryPage.header.expectCartCount(2);
+  });
+
   test('user continues checkout after correcting an empty first name', async ({
     page,
     inventoryPage,

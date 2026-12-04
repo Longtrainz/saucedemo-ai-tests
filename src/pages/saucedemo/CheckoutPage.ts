@@ -9,6 +9,7 @@ export class CheckoutPage {
   readonly lastName: Locator;
   readonly postalCode: Locator;
   readonly continueButton: Locator;
+  readonly cancelButton: Locator;
   readonly error: Locator;
   readonly items: Locator;
   readonly itemNames: Locator;
@@ -22,6 +23,7 @@ export class CheckoutPage {
     this.lastName = page.getByTestId('lastName');
     this.postalCode = page.getByTestId('postalCode');
     this.continueButton = page.getByTestId('continue');
+    this.cancelButton = page.getByTestId('cancel');
     this.error = page.getByTestId('error');
     this.items = page.getByTestId('inventory-item');
     this.itemNames = this.items.getByTestId('inventory-item-name');
@@ -37,6 +39,11 @@ export class CheckoutPage {
     await this.lastName.fill(customer.lastName);
     await this.postalCode.fill(customer.postalCode);
     await this.continueButton.click();
+  }
+
+  @step('Cancel checkout')
+  async cancel(): Promise<void> {
+    await this.cancelButton.click();
   }
 
   /** "Item total: $39.98" -> 39.98 */
