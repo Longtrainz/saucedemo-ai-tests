@@ -51,7 +51,7 @@ This is the shared source of project instructions for AI tools.
 ## Delegating work
 
 - When delegating QA planning, use `qa-planner` with `plan-feature-testing`. For test implementation, use `playwright-implementer` with `implement-playwright-task`. Use `playwright-reviewer` for independent code review.
-- When asked to coordinate implementation and independent review together, use `implement-and-review-playwright-task` in the main conversation. It assigns work to these agents and collects their results.
+- When asked to coordinate implementation and independent review or a full QA cycle, use `implement-and-review-playwright-task` in the main conversation and follow `ORCHESTRATOR.md`. It assigns work to these agents and includes Jira/Confluence writes only when authorized by the user.
 - Agent definitions live in `.claude/agents/<name>.md` and `.codex/agents/<name>.toml`. Skills hold the shared workflows; agent files define the role and its scope.
 - Register Codex role names and instruction files explicitly in `.codex/config.toml` under `[agents.<name>]` using `description` and `config_file`. Keep the referenced TOML files as instruction configs for the installed client.
 - Pass the task, source links, relevant plan, exact file or diff scope, and any authorized writes. Include analysis-only restrictions and existing work that must be preserved. Return unresolved decisions to the main conversation.

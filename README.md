@@ -75,18 +75,19 @@ Shared skills are maintained in `.claude/skills/` for Claude Code.
 Codex discovers them through relative directory symlinks in `.agents/skills/`.
 Both paths lead to the same files.
 
-| Path                                                 | Purpose                                        |
-| ---------------------------------------------------- | ---------------------------------------------- |
-| `.claude/skills/analyze-playwright-failure/SKILL.md` | Canonical failure-analysis instructions        |
-| `.agents/skills/analyze-playwright-failure`          | Codex symlink to the canonical skill directory |
-| `.claude/skills/plan-feature-testing/SKILL.md` | Shared feature test-planning workflow |
-| `.agents/skills/plan-feature-testing` | Codex symlink to the planning skill directory |
-| `.claude/skills/implement-playwright-task/SKILL.md` | Canonical task-to-test implementation workflow |
-| `.agents/skills/implement-playwright-task` | Codex symlink to the implementation skill directory |
-| `.claude/skills/review-playwright-change/SKILL.md` | Shared independent-review workflow |
-| `.agents/skills/review-playwright-change` | Codex symlink to the review skill directory |
-| `.claude/skills/implement-and-review-playwright-task/SKILL.md` | Shared implementation-and-review coordination workflow |
-| `.agents/skills/implement-and-review-playwright-task` | Codex symlink to the coordination skill directory |
+| Path                                                           | Purpose                                                              |
+| -------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `.claude/skills/analyze-playwright-failure/SKILL.md`           | Canonical failure-analysis instructions                              |
+| `.agents/skills/analyze-playwright-failure`                    | Codex symlink to the canonical skill directory                       |
+| `.claude/skills/plan-feature-testing/SKILL.md`                 | Shared feature test-planning workflow                                |
+| `.agents/skills/plan-feature-testing`                          | Codex symlink to the planning skill directory                        |
+| `.claude/skills/implement-playwright-task/SKILL.md`            | Canonical task-to-test implementation workflow                       |
+| `.agents/skills/implement-playwright-task`                     | Codex symlink to the implementation skill directory                  |
+| `.claude/skills/review-playwright-change/SKILL.md`             | Shared independent-review workflow                                   |
+| `.agents/skills/review-playwright-change`                      | Codex symlink to the review skill directory                          |
+| `ORCHESTRATOR.md`                                              | Shared instructions for the main assistant coordinating the QA cycle |
+| `.claude/skills/implement-and-review-playwright-task/SKILL.md` | Skill entry point for the shared coordinator instructions            |
+| `.agents/skills/implement-and-review-playwright-task`          | Codex symlink to the coordination skill directory                    |
 
 Edit skill content in `.claude/skills/`. Keep the symlinks in Git and use a checkout with symlink support.
 The `CLAUDE.md` entry point imports the shared project rules from `AGENTS.md`.
@@ -105,11 +106,11 @@ By default the draft stays in chat. Request saving, Confluence publication, or J
 
 ## Agents
 
-| Agent | Work | Shared skill |
-| --- | --- | --- |
-| `qa-planner` | Plan checks and coverage; save or publish documents and create Jira tasks when requested | `plan-feature-testing` |
-| `playwright-implementer` | Implement tests and run relevant checks | `implement-playwright-task` |
-| `playwright-reviewer` | Independently review code without edits or test runs | `review-playwright-change` |
+| Agent                    | Work                                                                                     | Shared skill                |
+| ------------------------ | ---------------------------------------------------------------------------------------- | --------------------------- |
+| `qa-planner`             | Plan checks and coverage; save or publish documents and create Jira tasks when requested | `plan-feature-testing`      |
+| `playwright-implementer` | Implement tests and run relevant checks                                                  | `implement-playwright-task` |
+| `playwright-reviewer`    | Independently review code without edits or test runs                                     | `review-playwright-change`  |
 
 Definitions are in `.claude/agents/<name>.md` for Claude Code and `.codex/agents/<name>.toml` for Codex.
 Codex role names are explicitly registered in `.codex/config.toml` with `description` and `config_file`.
@@ -119,16 +120,43 @@ Then ask the main assistant to delegate to the named agent and supply the task, 
 The main assistant collects the result; invoking a skill directly does not start a separate agent.
 Run work that changes shared files before its independent review.
 
-## Coordinated implementation and review
+## Coordinated QA workflow
 
 Use `$implement-and-review-playwright-task` in Codex or `/implement-and-review-playwright-task` in Claude Code,
-followed by an existing Jira task or agreed requirements. The main assistant coordinates `qa-planner`,
-`playwright-implementer`, and `playwright-reviewer` in sequence and returns one summary.
-It handles review corrections within scope and reports blockers. For analysis-only requests, it performs
-only the requested analysis. If the task is already covered, it avoids duplicate tests.
+followed by an existing Jira task or agreed requirements. The main assistant follows [ORCHESTRATOR.md](ORCHESTRATOR.md),
+coordinates the three agents sequentially, and returns one summary. This file is shared by both clients;
+it does not register a fourth agent.
 
-Request publication or Jira updates explicitly when needed. This workflow does not commit or push by default.
-Its configuration has been checked; the complete delegated workflow still needs a behavioral trial.
+The workflow handles review corrections and skips duplicate implementation. Jira and Confluence stay unchanged
+unless writes are requested. A full-cycle request can authorize plan publication, task creation, results updates,
+and task completion together; permission does not need to be repeated at each stage. Analysis-only limits still apply.
+Commits and pushes require a separate request.
+
+For an existing task, replace the issue URL:
+
+```text
+$implement-and-review-playwright-task
+Implement and review https://your-site.atlassian.net/browse/PROJECT-123.
+Read its linked requirements and run the relevant checks.
+Do not change Jira or Confluence. Do not commit or push.
+```
+
+For a full cycle, supply the agreed requirements:
+
+```text
+$implement-and-review-playwright-task
+Run the full QA cycle for these agreed learning-project requirements:
+<paste the expected behavior, preconditions, and scope>
+
+You may publish the plan under the appropriate feature area in SAUCE,
+create or reuse a task in KAN, implement and validate the tests,
+obtain independent review, and update Confluence with the results.
+You may move the task to Done when its Definition of done is met.
+Search for duplicates first. Do not commit or push.
+```
+
+In Claude Code, replace `$implement-and-review-playwright-task` with `/implement-and-review-playwright-task`.
+Both clients need the configured agents and access to the required MCP servers.
 
 ## Independent reviewer
 
@@ -136,10 +164,10 @@ The `playwright-reviewer` agent compares a test change with requirements and rep
 correctness, coverage, and reliability findings. It does not edit files, run tests, or update Jira/Confluence.
 The shared workflow is the `review-playwright-change` skill; the native agent files contain client-specific setup.
 
-| Client | Agent definition |
-| --- | --- |
-| Claude Code | `.claude/agents/playwright-reviewer.md` |
-| Codex | `.codex/agents/playwright-reviewer.toml` |
+| Client      | Agent definition                         |
+| ----------- | ---------------------------------------- |
+| Claude Code | `.claude/agents/playwright-reviewer.md`  |
+| Codex       | `.codex/agents/playwright-reviewer.toml` |
 
 In a fresh session, explicitly ask the assistant to delegate a review to `playwright-reviewer`, supplying
 the Jira task or other requirement source and the review scope (such as the current diff in one test file).
@@ -160,10 +188,10 @@ the test runner and does not automatically load `playwright.config.ts`, fixtures
 Use Node.js 24, `npx` on your PATH, and an installed Google Chrome browser.
 Both clients run `@playwright/mcp@0.0.86` through `npx`; the first start downloads the package.
 
-| Client | Project configuration | Activation |
-| --- | --- | --- |
-| Codex | `.codex/config.toml` | Open this repository as a trusted project in VS Code, reload the window, and start a new Codex chat. |
-| Claude Code | `.mcp.json` | Open Claude Code in the project, approve the project MCP server when prompted, and check its status with `/mcp`. |
+| Client      | Project configuration | Activation                                                                                                       |
+| ----------- | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Codex       | `.codex/config.toml`  | Open this repository as a trusted project in VS Code, reload the window, and start a new Codex chat.             |
+| Claude Code | `.mcp.json`           | Open Claude Code in the project, approve the project MCP server when prompted, and check its status with `/mcp`. |
 
 The server opens a visible Chrome window with an isolated browser profile and uses `data-test` for
 test IDs. Browser state is discarded when the MCP browser is closed. Automatically named output files
