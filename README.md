@@ -135,6 +135,10 @@ unless writes are requested. A full-cycle request can authorize plan publication
 and task completion together; permission does not need to be repeated at each stage. Analysis-only limits still apply.
 Commits and pushes require a separate request.
 
+When CI verification is requested, the coordinator uses GitHub MCP to check workflow `tests` for the exact
+commit SHA and passes the run link and result to the planner. A run for older code does not validate new changes.
+See [using CI evidence](docs/setup/github-mcp.md#using-ci-evidence-in-the-qa-workflow).
+
 For an existing task, replace the issue URL:
 
 ```text

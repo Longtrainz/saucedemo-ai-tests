@@ -51,11 +51,23 @@ Return valid findings to the implementer. After corrections, validate the affect
 
 Stop automatic corrections when the expectation is unclear, an attempt repeats the same failure without new evidence, or the next fix requires out-of-scope work. Report the unresolved issue instead of looping.
 
+### CI evidence when requested
+
+The main assistant uses GitHub MCP to inspect CI and passes the evidence to `qa-planner`; no extra agent is needed. See [GitHub MCP setup](docs/setup/github-mcp.md) for client configuration.
+
+- Identify the full commit SHA whose implementation is being checked. Use the user-supplied revision or confirm the relevant local commit and diff. Uncommitted task changes are not validated by a run for `HEAD`; unrelated working-tree changes need not block inspection of a committed implementation.
+- Find workflow `tests` in `Longtrainz/saucedemo-ai-tests` for that exact SHA and the intended branch and event. Do not substitute the latest successful run for another revision. Inspect the latest attempt of the relevant run.
+- Confirm that the run completed successfully and that the expected job and test step actually ran. Pending, failed, cancelled, or skipped tests are not a passing execution. Inspect relevant logs when the result or test scope is unclear.
+- Record the run URL, full SHA, branch/event, outcome, and the availability of `playwright-report`. Distinguish an artifact that is present and not expired from a report whose contents were actually inspected. Do not invent test counts from a green workflow badge or treat a missing artifact as proof of test failure.
+- If no matching run exists, the client lacks access, or task changes have not been committed and pushed, report the missing evidence. Do not commit, push, dispatch, or rerun a workflow without authorization. The configured GitHub MCP access is read-only.
+
+CI is a completion condition only when requested or required by the task's Definition of done. If required CI evidence is unavailable, do not close the task based on an older run or local results alone. Otherwise keep local and CI results clearly separate without adding a new completion requirement.
+
 ## 4. Record results and complete the task
 
 Confirm that the final reviewed code matches the reported validation. A later edit can invalidate an earlier pass, and a clean review does not prove execution.
 
-When authorized, pass `qa-planner` the final coverage, actual run evidence, review outcome, target page and issue, and permitted updates. Ask it to:
+When authorized, pass `qa-planner` the final coverage, actual run evidence (including verified CI links and their SHA when applicable), review outcome, target page and issue, and permitted updates. Ask it to:
 
 - Update the relevant coverage and results sections briefly, preserving requirements and page IDs.
 - Replace stale progress statements while preserving useful historical results.

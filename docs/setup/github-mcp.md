@@ -96,6 +96,27 @@ The [tests workflow](../../.github/workflows/tests.yml) runs on push or manual d
 
 If authentication fails, check token expiry, repository access, and the environment of the launching client. Never print the variable or all environment variables to diagnose it.
 
+## Using CI evidence in the QA workflow
+
+The coordinator checks GitHub MCP results for the exact committed implementation and passes the run URL, SHA, outcome, and report availability to `qa-planner` for authorized publication. This is part of [ORCHESTRATOR.md](../../ORCHESTRATOR.md), not a new agent.
+
+After committing and pushing the task changes, ask:
+
+```text
+Read AGENTS.md and ORCHESTRATOR.md. Verify CI evidence only.
+Identify the current HEAD SHA and check for uncommitted task changes.
+Through GitHub MCP, inspect workflow tests for that exact SHA on main
+in Longtrainz/saucedemo-ai-tests.
+Return the run link, SHA, outcome, whether the test step actually ran,
+and whether playwright-report is available and unexpired.
+Do not use a successful run for a different SHA as validation.
+If matching evidence is missing or the tested code differs, explain it.
+Do not edit files, run local tests, commit, push, rerun workflows,
+or change Jira or Confluence. Do not delegate to other agents.
+```
+
+The first connection check above may inspect the latest run; task completion needs a matching revision. Local results remain useful but do not prove CI execution. A clean review also does not prove that tests ran. Require CI before closing a task only when the user or Definition of done calls for it.
+
 ## References
 
 - [GitHub MCP installation for Codex](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-codex.md)
