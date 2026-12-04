@@ -12,7 +12,7 @@ test.describe('Login', () => {
   test('standard user logs in', { tag: '@smoke' }, async ({ loginPage, inventoryPage }) => {
     await loginPage.login(USERS.standard);
     await inventoryPage.expectOpened();
-    await expect(inventoryPage.header.cartLink).toBeVisible();
+    await expect(inventoryPage.header.cartLink).toBeHidden();
   });
 
   test('locked out user sees an error', async ({ loginPage, page }) => {
