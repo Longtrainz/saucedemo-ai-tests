@@ -1,0 +1,87 @@
+name: api-tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SHOP_API_SHA: 23d4e95b0ab9de70592761ffc3bbc7660d83f8fa
+      COMPOSE_PROJECT_NAME: shop-api-ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Set Shop API directory
+        run: echo "SHOP_API_DIR=$RUNNER_TEMP/shop-api" >> "$GITHUB_ENV"
+
+      - name: Fetch pinned Shop API revision
+        run: |
+          git init "$SHOP_API_DIR"
+          git -C "$SHOP_API_DIR" remote add origin https://github.com/Longtrainz/shop-api.git
+          git -C "$SHOP_API_DIR" fetch --depth=1 origin "$SHOP_API_SHA"
+          git -C "$SHOP_API_DIR" checkout --detach FETCH_HEAD
+          test "$(git -C "$SHOP_API_DIR" rev-parse HEAD)" = "$SHOP_API_SHA"
+
+      - name: Start Shop API and PostgreSQL
+        run: docker compose -f "$SHOP_API_DIR/docker-compose.yml" up --build -d
+
+      - name: Wait for Shop API health
+        run: |
+          deadline=$((SECONDS + 120))
+          until curl -fsS --max-time 2 http://127.0.0.1:3001/health 2>/dev/null | jq -e '.status == "ok"' >/dev/null; do
+            if (( SECONDS >= deadline )); then
+              echo 'Shop API did not become healthy within 120 seconds' >&2
+              exit 1
+            fi
+            sleep 2
+          done
+
+      - name: Run API test
+        run: npm run test:api -- --reporter=list,html
+        env:
+          SHOP_API_URL: http://127.0.0.1:3001
+          SHOP_DB_HOST: 127.0.0.1
+          SHOP_DB_PORT: '5433'
+          SHOP_DB_USER: shopuser
+          SHOP_DB_PASSWORD: shoppass
+          SHOP_DB_NAME: shopdb
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+
+      - name: Save container logs
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker compose -f "$SHOP_API_DIR/docker-compose.yml" logs --no-color > artifacts/shop-api-container-logs.txt 2>&1 || true
+
+      - name: Upload API report and container logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shop-api-test-results
+          path: |
+            playwright-report/
+            artifacts/shop-api-container-logs.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Remove Shop API environment
+        if: always()
+        run: |
+          if [[ -f "$SHOP_API_DIR/docker-compose.yml" ]]; then
+            docker compose -f "$SHOP_API_DIR/docker-compose.yml" down --volumes --remove-orphans
+          fi

@@ -69,6 +69,8 @@ The HTML report is available as a workflow artifact.
 
 Start the local Shop API stack, set `SHOP_DB_PASSWORD` (and any other connection overrides from `.env.example`), then run `npm run test:api`. The test uses Playwright's request client and PostgreSQL; it needs no browser or SauceDemo session. It checks order creation, retrieval, prices, and stored rows against the neighboring Shop API `docs/openapi.yaml` and README examples. It deletes only the order it created and its items. The normal `npm test` and GitHub Actions UI run do not discover this separate API suite.
 
+The separate `api-tests` GitHub Actions workflow runs on push or manual dispatch. It checks out a fixed Shop API commit into the runner's temporary directory, starts its Docker Compose stack, waits for `/health`, and runs the API test. The run's `shop-api-test-results` artifact contains the HTML report and container logs, including when the test fails. The workflow removes its containers and volume afterward.
+
 ## Test planning and documentation
 
 The [test approach](docs/testing/test-approach.md) defines the QA workflow, scope, evidence rules, and Confluence structure.
