@@ -39,6 +39,7 @@ npx playwright test -g "sorts by"
 
 For optional AI access to GitHub runs and reports, follow the [GitHub MCP setup](docs/setup/github-mcp.md).
 It covers Codex and Claude Code, token permissions, and launching the client with the token environment variable.
+For read-only access to the local Grafana monitoring stack, follow the [Grafana MCP setup](docs/setup/grafana-mcp.md).
 
 ## Project structure
 

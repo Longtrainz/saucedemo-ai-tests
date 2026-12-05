@@ -39,6 +39,7 @@ npx playwright test -g "sorts by"
 
 Щоб надати AI-помічнику доступ до запусків і звітів GitHub, скористайся [інструкцією GitHub MCP](docs/setup/github-mcp.md).
 Вона описує Codex і Claude Code, дозволи токена та запуск клієнта зі змінною середовища для токена.
+Для доступу лише на читання до локального Grafana скористайся [інструкцією Grafana MCP](docs/setup/grafana-mcp.md).
 
 ## Структура проєкту
 
