@@ -13,5 +13,5 @@
       "@fixtures": ["./tests/fixtures.ts"]
     }
   },
-  "include": ["src", "tests", "playwright.config.ts"]
+  "include": ["src", "tests", "playwright.config.ts", "playwright.api.config.ts"]
 }

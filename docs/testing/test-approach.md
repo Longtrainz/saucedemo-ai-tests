@@ -6,7 +6,7 @@ Practice the QA workflow from agreed requirements to test results: plan checks, 
 
 The current suite covers login, inventory and sorting, cart operations, and checkout in Playwright's Chromium browser. SauceDemo is an external demo application; we maintain its tests, not its application code or deployment. Our agreed scenarios are learning-project requirements, not an official Sauce Labs specification.
 
-API, database, performance, security, mobile, and comprehensive accessibility tests are outside the current scope. zod validates environment settings; it is not API contract coverage.
+The separate Shop API suite checks one order through HTTP, zod response validation, and PostgreSQL. Its requirements come from the neighboring Shop API OpenAPI contract and README. Performance, security, mobile, and comprehensive accessibility tests remain outside the current scope.
 
 ## Workflow
 
@@ -49,6 +49,8 @@ Keep coverage and execution separate. Mapping eight criteria does not establish 
 ## Environment and validation
 
 Use Node.js 24 from `.nvmrc`. Tests target `SAUCEDEMO_URL`, which defaults to the public demo. Settings and data are in `src/config/env.ts` and `src/data/`.
+
+`npm run test:api` uses `playwright.api.config.ts`, `SHOP_API_URL`, and `SHOP_DB_*` settings. Run it against a started Shop API stack with `SHOP_DB_PASSWORD` set. Its order is removed after the test; the regular UI run does not include API tests.
 
 Each test has its own browser context. The setup project saves authentication; login-form tests start with an empty session. Cart tests establish their own contents. Playwright MCP browser state is separate from runner state.
 

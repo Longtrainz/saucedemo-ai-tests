@@ -21,6 +21,7 @@ npm test
 | Command               | Purpose                                       |
 | --------------------- | --------------------------------------------- |
 | `npm test`            | Run all tests, including authentication setup |
+| `npm run test:api`    | Run the separate Shop API and PostgreSQL test |
 | `npm run test:smoke`  | Run core scenarios tagged `@smoke`            |
 | `npm run test:headed` | Run tests with a visible browser window       |
 | `npm run test:debug`  | Debug with Playwright Inspector               |
@@ -63,6 +64,10 @@ Sessions, `.env`, dependencies, and reports are excluded from Git through `.giti
 
 In GitHub Actions, `npm ci` is followed by `npm run check`, Chromium installation, and the test run.
 The HTML report is available as a workflow artifact.
+
+## Shop API test
+
+Start the local Shop API stack, set `SHOP_DB_PASSWORD` (and any other connection overrides from `.env.example`), then run `npm run test:api`. The test uses Playwright's request client and PostgreSQL; it needs no browser or SauceDemo session. It checks order creation, retrieval, prices, and stored rows against the neighboring Shop API `docs/openapi.yaml` and README examples. It deletes only the order it created and its items. The normal `npm test` and GitHub Actions UI run do not discover this separate API suite.
 
 ## Test planning and documentation
 
